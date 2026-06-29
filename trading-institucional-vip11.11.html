@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trading Institucional VIP</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold:    #C9A84C;
+    --gold-lt: #E8C97A;
+    --black:   #080A0D;
+    --panel:   #0D1117;
+    --border:  #1C2230;
+    --muted:   #3A4560;
+    --text:    #A8B4CC;
+    --white:   #EEF2FA;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(8,10,13,.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 3px;
+    color: var(--gold);
+  }
+  .nav-logo span { color: var(--white); }
+  .nav-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: .35;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,.12) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 24px; position: relative;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; display: inline-block;
+    width: 40px; height: 1px; background: var(--gold);
+    vertical-align: middle; margin: 0 12px;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 110px);
+    line-height: .95; letter-spacing: 4px;
+    color: var(--white);
+    position: relative;
+  }
+  .hero h1 .accent { color: var(--gold); }
+  .hero-sub {
+    max-width: 540px;
+    margin: 28px auto 0;
+    font-size: 15px; color: var(--text);
+    position: relative;
+  }
+  .hero-divider {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin: 48px auto 0;
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    position: relative; z-index: 1;
+    max-width: 1100px; margin: 0 auto;
+    padding: 80px 24px;
+  }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    color: var(--white); letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .section-desc {
+    max-width: 600px;
+    color: var(--text); font-size: 14px;
+    margin-bottom: 56px;
+    border-left: 2px solid var(--gold);
+    padding-left: 16px;
+  }
+
+  /* ── MÓDULO PRINCIPAL: ANÁLISIS TÉCNICO ── */
+  .at-hero {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 48px;
+    margin-bottom: 32px;
+    position: relative; overflow: hidden;
+  }
+  .at-hero::after {
+    content: 'AT';
+    position: absolute; right: 32px; bottom: -10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px; color: var(--border);
+    line-height: 1; pointer-events: none;
+  }
+  .at-hero h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 2px;
+    color: var(--white); margin-bottom: 12px;
+  }
+  .at-hero p { max-width: 600px; font-size: 14px; }
+
+  /* ── GRID DE MÓDULOS ── */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .module-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px 28px;
+    position: relative;
+    transition: border-color .25s, transform .25s;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    overflow: hidden;
+  }
+  .module-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .3s;
+  }
+  .module-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .module-card:hover::before { transform: scaleX(1); }
+
+  .module-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    font-size: 18px;
+  }
+  .module-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 1.5px;
+    color: var(--white); margin-bottom: 10px;
+  }
+  .module-card p {
+    font-size: 13px; color: var(--text); line-height: 1.65;
+  }
+  .module-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--gold); text-transform: uppercase;
+    transition: gap .2s;
+  }
+  .module-card:hover .module-cta { gap: 14px; }
+  .module-cta::after { content: '→'; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(8,10,13,.92);
+    backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 6px;
+    max-width: 680px; width: 100%;
+    max-height: 85vh; overflow-y: auto;
+    padding: 48px;
+    position: relative;
+    animation: slideUp .3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal-close {
+    position: absolute; top: 20px; right: 24px;
+    background: none; border: none; color: var(--muted);
+    font-size: 22px; cursor: pointer; line-height: 1;
+    transition: color .2s;
+  }
+  .modal-close:hover { color: var(--gold); }
+  .modal-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .modal h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px; letter-spacing: 2px;
+    color: var(--white); margin-bottom: 20px;
+  }
+  .modal-body p {
+    font-size: 14px; color: var(--text);
+    margin-bottom: 16px; line-height: 1.75;
+  }
+  .modal-body ul {
+    list-style: none; margin: 16px 0;
+  }
+  .modal-body ul li {
+    font-size: 13px; color: var(--text);
+    padding: 8px 0 8px 20px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .modal-body ul li::before {
+    content: '▸'; color: var(--gold);
+    position: absolute; left: 0;
+  }
+
+  /* ── PRICING ── */
+  .pricing-section {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 24px;
+    text-align: center;
+    position: relative; z-index: 1;
+  }
+  .pricing-card {
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--black);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pricing-card::after {
+    content: 'VIP';
+    position: absolute; right: 20px; bottom: -14px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 100px; color: var(--border);
+    line-height: 1; pointer-events: none;
+  }
+  .pricing-badge {
+    display: inline-block;
+    background: rgba(201,168,76,.12);
+    border: 1px solid rgba(201,168,76,.3);
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 16px; border-radius: 2px;
+    margin-bottom: 28px;
+  }
+  .pricing-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px; line-height: 1;
+    color: var(--white); letter-spacing: 2px;
+  }
+  .pricing-price sup {
+    font-size: 32px; vertical-align: super;
+    color: var(--gold);
+  }
+  .pricing-period {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 6px; margin-bottom: 28px;
+  }
+  .pricing-perks {
+    list-style: none;
+    text-align: left;
+    margin-bottom: 36px;
+  }
+  .pricing-perks li {
+    font-size: 13px; color: var(--text);
+    padding: 10px 0 10px 22px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .pricing-perks li::before {
+    content: '✦'; color: var(--gold);
+    position: absolute; left: 0; font-size: 10px; top: 13px;
+  }
+  .pricing-note {
+    font-size: 12px; color: var(--muted);
+    margin-bottom: 32px; line-height: 1.6;
+  }
+  .pricing-note strong { color: var(--gold); }
+
+  /* ── CONTACT BUTTONS ── */
+  .contact-buttons {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .btn-contact {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 16px 24px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; letter-spacing: 1.5px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: transform .2s, box-shadow .2s;
+    position: relative; z-index: 1;
+  }
+  .btn-contact:hover { transform: translateY(-2px); }
+  .btn-tg {
+    background: #229ED9;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(34,158,217,.25);
+  }
+  .btn-tg:hover { box-shadow: 0 6px 28px rgba(34,158,217,.4); }
+  .btn-wa {
+    background: #25D366;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(37,211,102,.2);
+  }
+  .btn-wa:hover { box-shadow: 0 6px 28px rgba(37,211,102,.38); }
+  .btn-icon { font-size: 20px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 40px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--muted);
+  }
+  footer span { color: var(--gold); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+    .at-hero { padding: 28px 22px; }
+    .modal { padding: 28px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Trading<span> VIP</span></div>
+  <div class="nav-tag">Institucional · Metodología Algorítmica</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">Acceso Institucional</p>
+  <h1>TRADING<br/><span class="accent">INSTITUCIONAL</span></h1>
+  <p class="hero-sub">Metodología algorítmica institucional aplicada. Aprende a leer el mercado como lo hacen los institucionales — con estructura, precisión y contexto.</p>
+  <div class="hero-divider"></div>
+</section>
+
+<!-- ANÁLISIS TÉCNICO HERO -->
+<div class="section">
+  <p class="section-label">Módulo Principal</p>
+  <h2 class="section-title">ANÁLISIS TÉCNICO</h2>
+  <p class="section-desc">La base de toda operativa profesional. El análisis técnico es el lenguaje con el que los mercados comunican intención. Aquí aprendes a leerlo.</p>
+
+  <div class="at-hero" onclick="openModal('at')">
+    <h2>¿Qué es el Análisis Técnico?</h2>
+    <p>El análisis técnico estudia el comportamiento del precio en el tiempo a través de gráficos y patrones. A diferencia del análisis fundamental, se enfoca exclusivamente en lo que el precio <em>hace</em>, no en lo que debería hacer. Es la herramienta central del trader institucional.</p>
+    <div class="module-cta">Ver contenido completo</div>
+  </div>
+
+  <!-- GRID -->
+  <p class="section-label" style="margin-top:48px">Conceptos Clave</p>
+  <div class="modules-grid">
+
+    <a class="module-card" onclick="openModal('em')" href="#">
+      <div class="module-icon">📊</div>
+      <h3>Estructura de Mercado</h3>
+      <p>El precio no se mueve al azar. La estructura de mercado revela la intención detrás de cada movimiento — identificando máximos, mínimos y la narrativa que los une.</p>
+      <div class="module-cta">Explorar</div>
+    </a>
+
+    <a class="module-card" onclick="openModal('it')" href="#">
+      <div class="module-icon">📈</div>
+      <h3>Identificar Tendencias</h3>
+      <p>Saber si el mercado está en tendencia alcista, bajista o en rango es el primer filtro de cualquier operación. Operar en contra de la tendencia es la causa número uno de pérdidas.</p>
+      <div class="module-cta">Explorar</div>
+    </a>
+
+    <a class="module-card" onclick="openModal('liq')" href="#">
+      <div class="module-icon">💧</div>
+      <h3>Puntos de Liquidez</h3>
+      <p>Los institucionales necesitan liquidez para mover sus posiciones. Los puntos de liquidez son zonas donde se acumulan órdenes de traders retail — y donde el precio inevitablemente regresa.</p>
+      <div class="module-cta">Explorar</div>
+    </a>
+
+    <a class="module-card" onclick="openModal('ob')" href="#">
+      <div class="module-icon">🧱</div>
+      <h3>Order Block</h3>
+      <p>Un Order Block es la última vela institucional antes de un movimiento explosivo. Representa una zona donde los grandes jugadores dejaron órdenes pendientes listas para ser activadas.</p>
+      <div class="module-cta">Explorar</div>
+    </a>
+
+    <a class="module-card" onclick="openModal('boss')" href="#">
+      <div class="module-icon">⚡</div>
+      <h3>BOS & CHoCH</h3>
+      <p>Break of Structure y Change of Character son las dos señales más importantes de cambio en el mercado. Juntas forman el lenguaje del precio cuando la tendencia está a punto de cambiar.</p>
+      <div class="module-cta">Explorar</div>
+    </a>
+
+  </div>
+</div>
+
+<!-- ANÁLISIS NAS100 -->
+<div class="section">
+  <p class="section-label">Análisis en Vivo · Jun 28, 2026</p>
+  <h2 class="section-title">NAS100 · 4H</h2>
+  <p class="section-desc">Lectura institucional del mercado actual. Zonas clave identificadas con metodología algorítmica institucional.</p>
+
+  <div style="border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:32px;">
+    <img src="https://i.imgur.com/placeholder.png" alt="NAS100 4H Chart"
+         style="display:none"/>
+    <!-- Representación visual del análisis -->
+    <div style="background:var(--panel);padding:32px 36px;border-top:3px solid var(--gold);">
+
+      <!-- Zona Oferta -->
+      <div style="background:rgba(180,40,40,.08);border:1px solid rgba(180,40,40,.35);border-radius:3px;padding:18px 22px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:#E05555;text-transform:uppercase;margin-bottom:6px;">🔴 Zona de Oferta · Resistencia Mayor</p>
+            <p style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;letter-spacing:2px;">30,550 — 30,700</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:12px;color:var(--text);">Rechazó precio 2 veces</p>
+            <p style="font-size:12px;color:#E05555;margin-top:4px;">Bearish OB confirmado</p>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text);margin-top:14px;line-height:1.7;">El precio alcanzó esta zona a finales de mayo y nuevamente el 12 de junio sin poder sostener niveles. Zona de liquidez sell-side intacta. Si el precio retestea, se espera rechazo y posible short hacia zona de demanda.</p>
+      </div>
+
+      <!-- Precio actual -->
+      <div style="background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.25);border-radius:3px;padding:16px 22px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:4px;">⚡ Precio Actual</p>
+          <p style="font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--gold);letter-spacing:2px;">29,209.90</p>
+        </div>
+        <div style="text-align:right;">
+          <p style="font-size:12px;color:var(--text);">Sin posición institucional definida</p>
+          <p style="font-size:12px;color:var(--gold);margin-top:4px;">Zona media del rango · Esperar</p>
+        </div>
+      </div>
+
+      <!-- Zona Demanda -->
+      <div style="background:rgba(40,160,80,.08);border:1px solid rgba(40,160,80,.3);border-radius:3px;padding:18px 22px;margin-bottom:28px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:#4ACB7A;text-transform:uppercase;margin-bottom:6px;">🟢 Zona de Demanda · Soporte Mayor</p>
+            <p style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;letter-spacing:2px;">28,150 — 28,350</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:12px;color:var(--text);">Reacción alcista fuerte en Jun 9</p>
+            <p style="font-size:12px;color:#4ACB7A;margin-top:4px;">Bullish OB activo</p>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text);margin-top:14px;line-height:1.7;">Zona que actuó como piso estructural con una reacción de más de 2,000 puntos. Liquidez buy-side acumulada por debajo. Si el precio retorna a esta área, es la zona de mayor interés institucional para buscar largos.</p>
+      </div>
+
+      <!-- Escenarios -->
+      <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;">Escenarios Institucionales</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div style="background:rgba(40,160,80,.06);border:1px solid rgba(40,160,80,.2);border-radius:3px;padding:16px;">
+          <p style="font-size:12px;color:#4ACB7A;font-weight:600;margin-bottom:8px;">📈 Escenario Alcista</p>
+          <p style="font-size:12px;color:var(--text);line-height:1.65;">Precio baja a zona 28,150–28,350 → caza liquidez → reacción alcista con objetivo 30,550+</p>
+        </div>
+        <div style="background:rgba(180,40,40,.06);border:1px solid rgba(180,40,40,.2);border-radius:3px;padding:16px;">
+          <p style="font-size:12px;color:#E05555;font-weight:600;margin-bottom:8px;">📉 Escenario Bajista</p>
+          <p style="font-size:12px;color:var(--text);line-height:1.65;">Precio rompe 28,150 con fuerza → CHoCH bajista → extensión hacia zonas inferiores (27,500–27,150)</p>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;padding:14px 18px;background:rgba(201,168,76,.05);border-left:3px solid var(--gold);border-radius:2px;">
+        <p style="font-size:12px;color:var(--text);line-height:1.7;"><strong style="color:var(--gold);">Lectura final:</strong> Mercado en estructura lateral. Sin confirmación de CHoCH ni BOS en 4H. La operativa correcta es <strong style="color:#fff;">esperar confluencia en los extremos</strong> del rango antes de entrar. No operar en zona media.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING & CONTACTO -->
+<section class="pricing-section">
+  <p class="section-label" style="margin-bottom:10px">Membresía</p>
+  <h2 class="section-title" style="margin-bottom:40px">ACCESO VIP</h2>
+
+  <div class="pricing-card">
+    <div class="pricing-badge">⭐ Plan Mensual · Acceso Completo</div>
+    <div class="pricing-price"><sup>$</sup>120</div>
+    <p class="pricing-period">USD / mes</p>
+
+    <ul class="pricing-perks">
+      <li>Acceso completo a todos los módulos de educación</li>
+      <li>Análisis técnico institucional en tiempo real</li>
+      <li>Señales y operativas del grupo VIP</li>
+      <li>Resultados históricos verificados de los miembros</li>
+      <li>Soporte directo vía Telegram y WhatsApp</li>
+      <li>Acceso a nuevos contenidos sin costo adicional</li>
+    </ul>
+
+    <p class="pricing-note">
+      El link de pago es enviado <strong>personalmente</strong> a través de nuestros contactos oficiales.<br/>
+      Comunícate por Telegram o WhatsApp para recibirlo.
+    </p>
+
+    <div class="contact-buttons">
+      <a class="btn-contact btn-tg" href="https://t.me/Lucianotrade33" target="_blank" rel="noopener">
+        <span class="btn-icon">✈️</span>
+        Contactar por Telegram
+      </a>
+      <a class="btn-contact btn-wa" href="https://wa.me/5492646310620" target="_blank" rel="noopener">
+        <span class="btn-icon">💬</span>
+        Contactar por WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<div style="background:var(--panel);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:60px 24px;text-align:center;position:relative;z-index:1;">
+  <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:10px;">Sígueme</p>
+  <h2 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,4vw,44px);color:var(--white);letter-spacing:2px;margin-bottom:24px;">SEGUIME EN INSTAGRAM</h2>
+  <p style="font-size:14px;color:var(--text);max-width:420px;margin:0 auto 32px;">Análisis técnico institucional, operativas en tiempo real y contenido exclusivo de trading todos los días.</p>
+  <a href="https://instagram.com/fran33fx" target="_blank" rel="noopener"
+     style="display:inline-flex;align-items:center;gap:14px;padding:18px 36px;border-radius:4px;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:2px;font-weight:600;color:#fff;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);box-shadow:0 4px 24px rgba(253,29,29,.25);transition:transform .2s,box-shadow .2s;"
+     onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 32px rgba(253,29,29,.4)'"
+     onmouseout="this.style.transform='';this.style.boxShadow='0 4px 24px rgba(253,29,29,.25)'">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    @Fran33_fx
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>Trading Institucional VIP</span> · Todos los derechos reservados · <span>@Fran33fx</span></p>
+</footer>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <button class="modal-close" onclick="forceClose()">✕</button>
+    <p class="modal-tag" id="modal-tag"></p>
+    <h2 id="modal-title"></h2>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const content = {
+  at: {
+    tag: 'Módulo Principal',
+    title: 'Análisis Técnico',
+    body: `
+      <p>El <strong style="color:#C9A84C">análisis técnico</strong> es el estudio del comportamiento del precio a través de gráficos. Se basa en tres premisas fundamentales: el precio descuenta todo, los precios se mueven en tendencias y la historia se repite.</p>
+      <p>En el enfoque institucional, el análisis técnico no se trata de patrones clásicos ni indicadores rezagados. Se trata de entender <em>dónde está el dinero inteligente</em> y seguirle la pista.</p>
+      <p><strong style="color:#C9A84C">Pilares del análisis técnico institucional:</strong></p>
+      <ul>
+        <li>Lectura del precio puro (Price Action) sin ruido de indicadores</li>
+        <li>Identificación de zonas de oferta y demanda institucional</li>
+        <li>Comprensión del flujo de órdenes y liquidez</li>
+        <li>Contexto multi-temporalidad (HTF → LTF)</li>
+        <li>Gestión del riesgo basada en estructura, no en porcentajes arbitrarios</li>
+      </ul>
+    `
+  },
+  em: {
+    tag: 'Concepto Clave',
+    title: 'Estructura de Mercado',
+    body: `
+      <p>La <strong style="color:#C9A84C">estructura de mercado</strong> es el mapa del campo de batalla. Todo lo que el precio hace — cada rally, cada corrección, cada consolidación — deja una huella estructural que podemos leer.</p>
+      <p>Se compone de <em>máximos y mínimos sucesivos</em> que definen si el mercado está en expansión alcista, bajista o en acumulación.</p>
+      <p><strong style="color:#C9A84C">Elementos de la estructura:</strong></p>
+      <ul>
+        <li><strong>HH (Higher High):</strong> máximo más alto — señal de tendencia alcista</li>
+        <li><strong>HL (Higher Low):</strong> mínimo más alto — confirmación de tendencia alcista</li>
+        <li><strong>LH (Lower High):</strong> máximo más bajo — señal de tendencia bajista</li>
+        <li><strong>LL (Lower Low):</strong> mínimo más bajo — confirmación de tendencia bajista</li>
+        <li><strong>Rango:</strong> máximos y mínimos iguales — mercado en equilibrio</li>
+      </ul>
+      <p>La clave está en leer la estructura en múltiples temporalidades: la estructura del timeframe mayor siempre manda sobre la menor.</p>
+    `
+  },
+  it: {
+    tag: 'Concepto Clave',
+    title: 'Identificar Tendencias',
+    body: `
+      <p>Identificar correctamente la tendencia es el filtro más importante antes de abrir cualquier operación. <strong style="color:#C9A84C">Operar en contra de la tendencia dominante</strong> es el error más costoso en trading.</p>
+      <p>Una tendencia no es solo "precio subiendo" o "precio bajando". Es una narrativa estructural que se confirma a través de la creación sucesiva de máximos y mínimos de forma progresiva.</p>
+      <p><strong style="color:#C9A84C">Tipos de tendencia:</strong></p>
+      <ul>
+        <li><strong>Tendencia Alcista:</strong> Serie de HH y HL consecutivos. El mercado busca activamente zona de oferta superior</li>
+        <li><strong>Tendencia Bajista:</strong> Serie de LH y LL consecutivos. El mercado busca activamente zona de demanda inferior</li>
+        <li><strong>Lateral / Rango:</strong> El precio oscila entre dos zonas definidas sin romper ninguna</li>
+        <li><strong>Tendencia Macro vs Micro:</strong> La tendencia en D1 domina sobre H4, que domina sobre H1, y así sucesivamente</li>
+      </ul>
+      <p>La táctica correcta: identificar la tendencia en el timeframe mayor y buscar entradas en la dirección de esa tendencia en timeframes menores.</p>
+    `
+  },
+  liq: {
+    tag: 'Concepto Clave',
+    title: 'Puntos de Liquidez',
+    body: `
+      <p>La <strong style="color:#C9A84C">liquidez</strong> es el combustible del mercado. Los institucionales — bancos, fondos de cobertura, market makers — necesitan contrapartes para ejecutar sus órdenes masivas. Esas contrapartes son los traders retail con sus stop losses mal ubicados.</p>
+      <p>Cada vez que el precio forma un máximo o mínimo evidente, se acumulan órdenes justo detrás de esos niveles. El precio es atraído magnéticamente hacia esas zonas.</p>
+      <p><strong style="color:#C9A84C">Tipos de liquidez:</strong></p>
+      <ul>
+        <li><strong>Buy-Side Liquidity:</strong> Stop losses de vendedores + órdenes de compra, ubicados por encima de máximos previos</li>
+        <li><strong>Sell-Side Liquidity:</strong> Stop losses de compradores + órdenes de venta, ubicados por debajo de mínimos previos</li>
+        <li><strong>Equal Highs / Equal Lows:</strong> Niveles donde el precio tocó dos o más veces — máxima concentración de órdenes</li>
+        <li><strong>Liquidez en rangos:</strong> Extremos de consolidaciones donde el mercado busca "cazar" stops antes de continuar</li>
+      </ul>
+      <p>La operativa institucional consiste en: <em>esperar que el precio capture la liquidez → esperar la reacción → entrar en la dirección real del movimiento.</em></p>
+    `
+  },
+  ob: {
+    tag: 'Concepto Clave',
+    title: 'Order Block',
+    body: `
+      <p>Un <strong style="color:#C9A84C">Order Block (OB)</strong> es la zona donde los institucionales colocaron sus órdenes antes de un movimiento impulsivo. Es la "huella" que dejan las manos fuertes en el gráfico.</p>
+      <p>Se identifica como la <em>última vela de dirección contraria</em> antes de un movimiento expansivo del precio. El precio regresa a esa zona para llenar las órdenes pendientes que quedaron sin ejecutar.</p>
+      <p><strong style="color:#C9A84C">Tipos de Order Block:</strong></p>
+      <ul>
+        <li><strong>Bullish OB:</strong> Última vela bajista antes de un movimiento alcista explosivo — zona de demanda institucional</li>
+        <li><strong>Bearish OB:</strong> Última vela alcista antes de un movimiento bajista explosivo — zona de oferta institucional</li>
+        <li><strong>Breaker Block:</strong> Order Block que fue roto y cambia su polaridad — oferta se vuelve demanda y viceversa</li>
+        <li><strong>Mitigation Block:</strong> Zona donde el precio regresa a "mitigar" órdenes parcialmente ejecutadas</li>
+      </ul>
+      <p>La entrada óptima se busca cuando el precio regresa al OB <strong style="color:#C9A84C">con confluencia</strong>: estructura alineada, liquidez cazada y señal de rechazo en el nivel.</p>
+    `
+  },
+  boss: {
+    tag: 'Concepto Clave',
+    title: 'BOS & CHoCH',
+    body: `
+      <p>Estas dos señales son el corazón del análisis de estructura institucional. Saber distinguirlas es la diferencia entre entrar en un pullback y entrar en un reversal.</p>
+      <p><strong style="color:#C9A84C">BOS — Break of Structure</strong></p>
+      <p>Ocurre cuando el precio rompe un máximo o mínimo estructural en la dirección de la tendencia vigente. Confirma que la tendencia continúa y es señal para buscar entradas a favor.</p>
+      <ul>
+        <li>En tendencia alcista: precio rompe por encima de un HH anterior → BOS alcista</li>
+        <li>En tendencia bajista: precio rompe por debajo de un LL anterior → BOS bajista</li>
+        <li>El BOS valida la continuación — no es señal de entrada, es señal de contexto</li>
+      </ul>
+      <p><strong style="color:#C9A84C">CHoCH — Change of Character</strong></p>
+      <p>Ocurre cuando el precio rompe estructuralmente en la dirección contraria a la tendencia. Es la primera advertencia de que el mercado puede estar cambiando de dirección.</p>
+      <ul>
+        <li>En tendencia alcista: precio rompe por debajo de un HL anterior → primer CHoCH bajista</li>
+        <li>En tendencia bajista: precio rompe por encima de un LH anterior → primer CHoCH alcista</li>
+        <li>El CHoCH es alerta de cambio — se confirma con estructura: HH+HL o LH+LL</li>
+      </ul>
+      <p>Regla de oro: <em>BOS = sigo la tendencia. CHoCH = me preparo para el cambio.</em></p>
+    `
+  }
+};
+
+function openModal(key) {
+  const c = content[key];
+  document.getElementById('modal-tag').textContent = c.tag;
+  document.getElementById('modal-title').textContent = c.title;
+  document.getElementById('modal-body').innerHTML = c.body;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  return false;
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) forceClose();
+}
+
+function forceClose() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') forceClose(); });
+</script>
+</body>
+</html>
